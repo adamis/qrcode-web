@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import QRCode from 'qrcode';
 import {
@@ -20,9 +20,22 @@ import {
 export class AppComponent {
   readonly kinds = QR_KINDS;
   readonly palette = ['#075E54', '#111111', '#1565C0', '#6A1B9A', '#C62828', '#EF6C00', '#00695C', '#37474F'];
+  readonly apiUrl = 'https://adamis.dev.br/qrcode/api/qrcode';
+  readonly apiExample = `{
+  "tipo": "whatsapp",
+  "valor": "+55 12 3456-7890",
+  "cor": "#075E54"
+}`;
+  readonly apiWifiExample = `{
+  "tipo": "wifi",
+  "ssid": "MinhaRede",
+  "senha": "senha123",
+  "cor": "#075E54"
+}`;
 
   kind: QrKind = 'whatsapp';
   value = '';
+  senha = '';
   color = '#075E54';
   customColor = '#075E54';
   payload = '';
@@ -30,14 +43,20 @@ export class AppComponent {
   downloadUrl = '';
   status = 'Escolha o tipo, preencha o campo e clique em Gerar QR Code.';
   error = '';
+  apiHelpOpen = false;
 
   get currentKind() {
     return kindOption(this.kind);
   }
 
+  get isWifi(): boolean {
+    return this.kind === 'wifi';
+  }
+
   selectKind(kind: QrKind): void {
     this.kind = kind;
     this.value = '';
+    this.senha = '';
     this.clearResult('Escolha o tipo, preencha o campo e clique em Gerar QR Code.');
   }
 
@@ -58,9 +77,24 @@ export class AppComponent {
     this.selectColor(color);
   }
 
+  openApiHelp(): void {
+    this.apiHelpOpen = true;
+  }
+
+  closeApiHelp(): void {
+    this.apiHelpOpen = false;
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.apiHelpOpen) {
+      this.closeApiHelp();
+    }
+  }
+
   async generate(): Promise<void> {
     try {
-      this.payload = buildQrPayload(this.kind, this.value);
+      this.payload = buildQrPayload(this.kind, this.value, this.senha);
       this.previewUrl = await QRCode.toDataURL(this.payload, {
         width: 320,
         margin: 1,
@@ -100,6 +134,10 @@ export class AppComponent {
 
   openTarget(): void {
     if (!this.payload) {
+      return;
+    }
+    if (this.isWifi) {
+      void this.copyLink();
       return;
     }
     window.open(this.payload, '_blank', 'noopener');

@@ -79,7 +79,7 @@ async function generatePng(body) {
 
   const tipo = String(json.tipo ?? '').trim().toLowerCase();
   if (!KIND_SET.has(tipo)) {
-    const err = new Error('Tipo inválido. Use whatsapp, site, instagram, facebook, tiktok ou email.');
+    const err = new Error('Tipo inválido. Use whatsapp, site, instagram, facebook, tiktok, email ou wifi.');
     err.status = 400;
     throw err;
   }
@@ -91,7 +91,8 @@ async function generatePng(body) {
     throw err;
   }
 
-  const payload = buildQrPayload(tipo, json.valor);
+  const valor = tipo === 'wifi' ? (json.ssid ?? json.valor) : json.valor;
+  const payload = buildQrPayload(tipo, valor, json.senha);
   return QRCode.toBuffer(payload, {
     type: 'png',
     width: 640,
@@ -115,6 +116,7 @@ async function handleRequest(req, res) {
       ok: true,
       uso: 'POST /qrcode/api/qrcode',
       json: { tipo: 'whatsapp', valor: '+55 12 3456-7890', cor: '#075E54' },
+      wifi: { tipo: 'wifi', ssid: 'MinhaRede', senha: 'senha123', cor: '#075E54' },
       tipos: QR_KINDS,
       retorno: 'image/png'
     });

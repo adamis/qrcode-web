@@ -1,11 +1,11 @@
 'use strict';
 
-const QR_KINDS = ['whatsapp', 'site', 'instagram', 'facebook', 'tiktok', 'email'];
+const QR_KINDS = ['whatsapp', 'site', 'instagram', 'facebook', 'tiktok', 'email', 'wifi'];
 
-function buildQrPayload(kind, raw) {
+function buildQrPayload(kind, raw, senha) {
   const value = String(raw ?? '').trim();
   if (!value) {
-    throw new Error('Preencha o campo para gerar o QR Code.');
+    throw new Error(kind === 'wifi' ? 'Informe o nome da rede Wi-Fi.' : 'Preencha o campo para gerar o QR Code.');
   }
 
   switch (kind) {
@@ -21,6 +21,8 @@ function buildQrPayload(kind, raw) {
       return toTikTokUrl(value);
     case 'email':
       return toEmailUrl(value);
+    case 'wifi':
+      return toWifiPayload(value, senha ?? '');
     default:
       throw new Error('Tipo de QR Code inválido.');
   }
@@ -104,9 +106,30 @@ function toEmailUrl(value) {
   return 'mailto:' + email;
 }
 
+function toWifiPayload(ssid, senha) {
+  const network = String(ssid ?? '').trim();
+  if (!network) {
+    throw new Error('Informe o nome da rede Wi-Fi.');
+  }
+  if (network.length > 32) {
+    throw new Error('O nome da rede Wi-Fi pode ter no máximo 32 caracteres.');
+  }
+  const password = String(senha ?? '');
+  if (password.length > 63) {
+    throw new Error('A senha do Wi-Fi pode ter no máximo 63 caracteres.');
+  }
+  const security = password ? 'WPA' : 'nopass';
+  return 'WIFI:T:' + security + ';S:' + escapeWifi(network) + ';P:' + escapeWifi(password) + ';;';
+}
+
+function escapeWifi(value) {
+  return String(value).replace(/([\\;,:"])/g, '\\$1');
+}
+
 module.exports = {
   QR_KINDS,
   buildQrPayload,
   toWhatsAppDigits,
+  toWifiPayload,
   hasReadableContrast
 };

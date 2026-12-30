@@ -1,4 +1,4 @@
-export type QrKind = 'whatsapp' | 'site' | 'instagram' | 'facebook' | 'tiktok' | 'email';
+export type QrKind = 'whatsapp' | 'site' | 'instagram' | 'facebook' | 'tiktok' | 'email' | 'wifi';
 
 export interface QrKindOption {
   id: QrKind;
@@ -50,6 +50,13 @@ export const QR_KINDS: QrKindOption[] = [
     fieldLabel: 'Endereço de e-mail',
     placeholder: 'nome@email.com',
     actionLabel: 'Abrir e-mail'
+  },
+  {
+    id: 'wifi',
+    label: 'Wi-Fi',
+    fieldLabel: 'Nome da rede (SSID)',
+    placeholder: 'MinhaRede',
+    actionLabel: 'Copiar dados da rede'
   }
 ];
 
@@ -57,10 +64,10 @@ export function kindOption(kind: QrKind): QrKindOption {
   return QR_KINDS.find((item) => item.id === kind) ?? QR_KINDS[0];
 }
 
-export function buildQrPayload(kind: QrKind, raw: string): string {
+export function buildQrPayload(kind: QrKind, raw: string, senha = ''): string {
   const value = (raw ?? '').trim();
   if (!value) {
-    throw new Error('Preencha o campo para gerar o QR Code.');
+    throw new Error(kind === 'wifi' ? 'Informe o nome da rede Wi-Fi.' : 'Preencha o campo para gerar o QR Code.');
   }
 
   switch (kind) {
@@ -76,6 +83,8 @@ export function buildQrPayload(kind: QrKind, raw: string): string {
       return toTikTokUrl(value);
     case 'email':
       return toEmailUrl(value);
+    case 'wifi':
+      return toWifiPayload(value, senha ?? '');
     default:
       throw new Error('Tipo de QR Code inválido.');
   }
@@ -157,4 +166,24 @@ function toEmailUrl(value: string): string {
     throw new Error('Informe um e-mail válido.');
   }
   return 'mailto:' + email;
+}
+
+export function toWifiPayload(ssid: string, senha: string): string {
+  const network = (ssid ?? '').trim();
+  if (!network) {
+    throw new Error('Informe o nome da rede Wi-Fi.');
+  }
+  if (network.length > 32) {
+    throw new Error('O nome da rede Wi-Fi pode ter no máximo 32 caracteres.');
+  }
+  const password = senha ?? '';
+  if (password.length > 63) {
+    throw new Error('A senha do Wi-Fi pode ter no máximo 63 caracteres.');
+  }
+  const security = password ? 'WPA' : 'nopass';
+  return 'WIFI:T:' + security + ';S:' + escapeWifi(network) + ';P:' + escapeWifi(password) + ';;';
+}
+
+function escapeWifi(value: string): string {
+  return value.replace(/([\\;,:"])/g, '\\$1');
 }

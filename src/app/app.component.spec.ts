@@ -21,6 +21,20 @@ describe('AppComponent', () => {
     expect(compiled.textContent).toContain('Instagram');
     expect(compiled.textContent).toContain('TikTok');
     expect(compiled.textContent).toContain('E-mail');
+    expect(compiled.textContent).toContain('Wi-Fi');
+    expect(compiled.textContent).toContain('Como usar a API');
+  });
+
+  it('abre o popup da API', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const link = Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
+      .find((button) => button.textContent?.includes('Como usar a API'));
+    link?.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.apiHelpOpen).toBeTrue();
+    expect(fixture.nativeElement.textContent).toContain('POST');
+    expect(fixture.nativeElement.textContent).toContain('https://adamis.dev.br/qrcode/api/qrcode');
   });
 
   it('deixa o telefone vazio e usa o placeholder padrao', () => {

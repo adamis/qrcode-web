@@ -1,6 +1,6 @@
 # Gerador de QR Code
 
-Tela web e API para gerar QR Code de WhatsApp, site, Instagram, Facebook, TikTok e e-mail.
+Tela web e API para gerar QR Code de WhatsApp, site, Instagram, Facebook, TikTok, e-mail e Wi-Fi.
 
 Produção: [https://adamis.dev.br/qrcode/](https://adamis.dev.br/qrcode/)
 
@@ -18,7 +18,18 @@ Envie JSON com `tipo`, `valor` e `cor`. A resposta é a imagem PNG do QR Code.
 }
 ```
 
-Tipos aceitos: `whatsapp`, `site`, `instagram`, `facebook`, `tiktok`, `email`.
+Tipos aceitos: `whatsapp`, `site`, `instagram`, `facebook`, `tiktok`, `email`, `wifi`.
+
+Wi-Fi:
+
+```json
+{
+  "tipo": "wifi",
+  "ssid": "MinhaRede",
+  "senha": "senha123",
+  "cor": "#075E54"
+}
+```
 
 ```bash
 curl -X POST https://adamis.dev.br/qrcode/api/qrcode \

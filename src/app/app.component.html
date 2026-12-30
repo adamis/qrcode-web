@@ -2,7 +2,7 @@
   <section class="card">
     <header>
       <h1>Gerador de QR Code</h1>
-      <p>WhatsApp, site, Instagram, Facebook, TikTok e e-mail</p>
+      <p>WhatsApp, site, Instagram, Facebook, TikTok, e-mail e Wi-Fi</p>
     </header>
 
     <div class="kinds">
@@ -20,6 +20,16 @@
       <input
         [(ngModel)]="value"
         [placeholder]="currentKind.placeholder"
+        (keyup.enter)="generate()"
+        autocomplete="off">
+    </label>
+
+    <label class="field" *ngIf="isWifi">
+      <span>Senha da rede</span>
+      <input
+        type="password"
+        [(ngModel)]="senha"
+        placeholder="Deixe vazio se a rede for aberta"
         (keyup.enter)="generate()"
         autocomplete="off">
     </label>
@@ -60,5 +70,31 @@
       <button type="button" [disabled]="!payload" (click)="savePng()">Salvar PNG</button>
       <button type="button" [disabled]="!payload" (click)="openTarget()">{{ currentKind.actionLabel }}</button>
     </div>
+
+    <p class="api-link">
+      <button type="button" class="link" (click)="openApiHelp()">Como usar a API</button>
+    </p>
   </section>
 </main>
+
+<div class="popup-backdrop" *ngIf="apiHelpOpen" (click)="closeApiHelp()">
+  <section
+    class="popup"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="api-help-title"
+    (click)="$event.stopPropagation()">
+    <header>
+      <h2 id="api-help-title">Como usar a API</h2>
+      <button type="button" class="close" (click)="closeApiHelp()" aria-label="Fechar">×</button>
+    </header>
+    <p>A API gera o QR Code e devolve a imagem PNG. Envie um POST com JSON contendo tipo, valor e cor.</p>
+    <p class="endpoint"><strong>POST</strong> {{ apiUrl }}</p>
+    <pre>{{ apiExample }}</pre>
+    <p>Tipos: whatsapp, site, instagram, facebook, tiktok, email e wifi.</p>
+    <p>Para Wi-Fi, envie o nome da rede e a senha:</p>
+    <pre>{{ apiWifiExample }}</pre>
+    <p>Se a cor vier vazia, a API usa #075E54. Quando der erro, a resposta é um JSON com a mensagem.</p>
+    <button type="button" class="primary" (click)="closeApiHelp()">Entendi</button>
+  </section>
+</div>

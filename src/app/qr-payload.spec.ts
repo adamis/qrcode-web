@@ -1,4 +1,4 @@
-import { buildQrPayload, hasReadableContrast, toWhatsAppDigits } from './qr-payload';
+import { buildQrPayload, hasReadableContrast, toWhatsAppDigits, toWifiPayload } from './qr-payload';
 
 describe('qr-payload', () => {
   it('monta o link do WhatsApp', () => {
@@ -12,6 +12,12 @@ describe('qr-payload', () => {
     expect(buildQrPayload('facebook', 'adamis')).toBe('https://facebook.com/adamis');
     expect(buildQrPayload('tiktok', '@adamis')).toBe('https://www.tiktok.com/@adamis');
     expect(buildQrPayload('email', 'nome@email.com')).toBe('mailto:nome@email.com');
+  });
+
+  it('monta o QR Code de Wi-Fi', () => {
+    expect(toWifiPayload('MinhaRede', 'senha123')).toBe('WIFI:T:WPA;S:MinhaRede;P:senha123;;');
+    expect(buildQrPayload('wifi', 'MinhaRede', 'senha123')).toBe('WIFI:T:WPA;S:MinhaRede;P:senha123;;');
+    expect(buildQrPayload('wifi', 'Rede Aberta', '')).toBe('WIFI:T:nopass;S:Rede Aberta;P:;;');
   });
 
   it('recusa cor clara demais', () => {

@@ -3,7 +3,7 @@
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { createServer } = require('./index');
-const { buildQrPayload, toWhatsAppDigits } = require('./qr-payload');
+const { buildQrPayload, toWhatsAppDigits, toWifiPayload } = require('./qr-payload');
 
 describe('API QR Code', () => {
   let server;
@@ -32,6 +32,24 @@ describe('API QR Code', () => {
       body: JSON.stringify({
         tipo: 'whatsapp',
         valor: '+55 12 3456-7890',
+        cor: '#075E54'
+      })
+    });
+    const bytes = Buffer.from(await response.arrayBuffer());
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('content-type'), 'image/png');
+    assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  });
+
+  it('gera PNG de Wi-Fi com ssid e senha', async () => {
+    assert.equal(toWifiPayload('MinhaRede', 'senha123'), 'WIFI:T:WPA;S:MinhaRede;P:senha123;;');
+    const response = await fetch(baseUrl + '/api/qrcode', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tipo: 'wifi',
+        ssid: 'MinhaRede',
+        senha: 'senha123',
         cor: '#075E54'
       })
     });
