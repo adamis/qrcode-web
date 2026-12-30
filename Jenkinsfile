@@ -162,6 +162,8 @@ pipeline {
                         ${docker} inspect ${DOCKER_IMAGE}:latest >/dev/null
                         ${docker} images ${DOCKER_IMAGE} --format 'table {{.Repository}}\\t{{.Tag}}\\t{{.Size}}'
                         ${docker} run --rm --entrypoint nginx ${DOCKER_IMAGE}:latest -v
+                        ${docker} run --rm --entrypoint node ${DOCKER_IMAGE}:latest -v
+                        ${docker} run --rm --entrypoint sh ${DOCKER_IMAGE}:latest -c "test -f /app/server/index.js && test -x /app/server/start.sh"
                     """
                 }
             }
