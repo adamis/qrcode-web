@@ -1,0 +1,64 @@
+<main class="page">
+  <section class="card">
+    <header>
+      <h1>Gerador de QR Code</h1>
+      <p>WhatsApp, site, Instagram, Facebook, TikTok e e-mail</p>
+    </header>
+
+    <div class="kinds">
+      <button
+        type="button"
+        *ngFor="let item of kinds"
+        [class.active]="kind === item.id"
+        (click)="selectKind(item.id)">
+        {{ item.label }}
+      </button>
+    </div>
+
+    <label class="field">
+      <span>{{ currentKind.fieldLabel }}</span>
+      <input
+        [(ngModel)]="value"
+        [placeholder]="currentKind.placeholder"
+        (keyup.enter)="generate()"
+        autocomplete="off">
+    </label>
+
+    <div class="palette-block">
+      <span>Cor do QR Code</span>
+      <div class="palette">
+        <button
+          type="button"
+          class="swatch"
+          *ngFor="let item of palette"
+          [style.background]="item"
+          [class.active]="color === item"
+          (click)="selectColor(item)"
+          [attr.aria-label]="'Cor ' + item">
+        </button>
+        <label class="custom">
+          Mais cores
+          <input type="color" [ngModel]="customColor" (ngModelChange)="onCustomColor($event)">
+        </label>
+      </div>
+    </div>
+
+    <button type="button" class="primary" (click)="generate()">Gerar QR Code</button>
+
+    <div class="preview">
+      <img *ngIf="previewUrl; else empty" [src]="previewUrl" alt="QR Code gerado">
+      <ng-template #empty>
+        <p>O QR Code aparece aqui</p>
+      </ng-template>
+    </div>
+
+    <p class="status" [class.error]="error">{{ error || status }}</p>
+    <p class="payload" *ngIf="payload">{{ payload }}</p>
+
+    <div class="actions">
+      <button type="button" [disabled]="!payload" (click)="copyLink()">Copiar</button>
+      <button type="button" [disabled]="!payload" (click)="savePng()">Salvar PNG</button>
+      <button type="button" [disabled]="!payload" (click)="openTarget()">{{ currentKind.actionLabel }}</button>
+    </div>
+  </section>
+</main>

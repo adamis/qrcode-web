@@ -1,0 +1,7 @@
+services:
+  qrcode-web:
+    image: ${QRCODE_WEB_IMAGE:-localhost:8082/docker-hosted/qrcode-web:latest}
+    container_name: qrcode-web
+    restart: unless-stopped
+    ports:
+      - "${QRCODE_WEB_PORT:-8096}:80"
