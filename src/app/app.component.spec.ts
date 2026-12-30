@@ -22,4 +22,13 @@ describe('AppComponent', () => {
     expect(compiled.textContent).toContain('TikTok');
     expect(compiled.textContent).toContain('E-mail');
   });
+
+  it('deixa o telefone vazio e usa o placeholder padrao', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    expect(fixture.componentInstance.value).toBe('');
+    expect(input.value).toBe('');
+    expect(input.placeholder).toBe('+55 12 3456-7890');
+  });
 });

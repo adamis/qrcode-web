@@ -13,7 +13,7 @@ export const QR_KINDS: QrKindOption[] = [
     id: 'whatsapp',
     label: 'WhatsApp',
     fieldLabel: 'Número de telefone',
-    placeholder: '+55 34 9 8816-0585',
+    placeholder: '+55 12 3456-7890',
     actionLabel: 'Abrir WhatsApp'
   },
   {
@@ -96,10 +96,10 @@ export function toWhatsAppDigits(raw: string): string {
     digits = '55' + digits;
   }
   if (digits.length < 10 || digits.length > 15) {
-    throw new Error('Número inválido. Use o formato +55 34 9 8816-0585.');
+    throw new Error('Número inválido. Use o formato +55 12 3456-7890.');
   }
   if (digits.startsWith('55') && digits.length !== 12 && digits.length !== 13) {
-    throw new Error('Número brasileiro inválido. Use DDD + número, como +55 34 9 8816-0585.');
+    throw new Error('Número brasileiro inválido. Use DDD + número, como +55 12 3456-7890.');
   }
   return digits;
 }

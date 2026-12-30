@@ -22,7 +22,7 @@ export class AppComponent {
   readonly palette = ['#075E54', '#111111', '#1565C0', '#6A1B9A', '#C62828', '#EF6C00', '#00695C', '#37474F'];
 
   kind: QrKind = 'whatsapp';
-  value = '+55 34 9 8816-0585';
+  value = '';
   color = '#075E54';
   customColor = '#075E54';
   payload = '';
@@ -37,7 +37,7 @@ export class AppComponent {
 
   selectKind(kind: QrKind): void {
     this.kind = kind;
-    this.value = kind === 'whatsapp' ? '+55 34 9 8816-0585' : '';
+    this.value = '';
     this.clearResult('Escolha o tipo, preencha o campo e clique em Gerar QR Code.');
   }
 

@@ -2,8 +2,8 @@ import { buildQrPayload, hasReadableContrast, toWhatsAppDigits } from './qr-payl
 
 describe('qr-payload', () => {
   it('monta o link do WhatsApp', () => {
-    expect(toWhatsAppDigits('+55 34 9 8816-0585')).toBe('5534988160585');
-    expect(buildQrPayload('whatsapp', '+55 34 9 8816-0585')).toBe('https://wa.me/5534988160585');
+    expect(toWhatsAppDigits('+55 12 3456-7890')).toBe('551234567890');
+    expect(buildQrPayload('whatsapp', '+55 12 3456-7890')).toBe('https://wa.me/551234567890');
   });
 
   it('monta site, redes e e-mail', () => {
